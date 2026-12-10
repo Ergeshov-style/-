@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ student.short_name }}{% endblock %}
+{% block heading %}Студенты{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="profile-head">
+    <span class="profile-avatar">{{ student.last_name|slice:":1" }}{{ student.first_name|slice:":1" }}</span>
+    <div><div class="breadcrumbs"><a href="{% url 'student_list' %}">Студенты</a> / Профиль</div><h1>{{ student.full_name }}</h1><p>{{ student.student_id }} · {{ student.faculty }}, {{ student.course }} курс, группа {{ student.group }}</p></div>
+  </div>
+  <div class="page-actions">
+    {% if can_edit_students %}<a class="btn" href="{% url 'student_edit' student.pk %}">{% include "partials/icon.html" with name="edit" %}Изменить</a>{% endif %}
+    {% if can_manage_payments %}<a class="btn" href="{% url 'payment_create' %}?student={{ student.pk }}">{% include "partials/icon.html" with name="card" %}Добавить платёж</a>{% endif %}
+    {% if can_edit_students %}<a class="btn btn-danger" href="{% url 'student_delete' student.pk %}">{% include "partials/icon.html" with name="trash" %}Удалить</a>{% endif %}
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <section class="card">
+    <div class="card-head"><h2>Личные данные</h2></div>
+    <dl class="dl">
+      <dt>Дата рождения</dt><dd>{{ student.birth_date|date:"d.m.Y" }}</dd>
+      <dt>Пол</dt><dd>{{ student.get_gender_display }}</dd>
+      <dt>Телефон</dt><dd>{{ student.phone|default:"—" }}</dd>
+      <dt>Электронная почта</dt><dd>{{ student.email|default:"—" }}</dd>
+      <dt>Адрес проживания</dt><dd>{{ student.address|default:"—" }}</dd>
+      <dt>Дата регистрации</dt><dd>{{ student.created_at|date:"d.m.Y" }}</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Проживание сейчас</h2></div>
+    {% if placement %}
+      <dl class="dl">
+        <dt>Общежитие</dt><dd>{{ placement.room.block.dormitory.name }}</dd>
+        <dt>Блок, этаж</dt><dd>{{ placement.room.block.name }}, {{ placement.room.block.floor }} этаж</dd>
+        <dt>Комната</dt><dd><a href="{{ placement.room.get_absolute_url }}">{{ placement.room.room_number }}</a>, место {{ placement.bed_number }}</dd>
+        <dt>Заселён</dt><dd>{{ placement.check_in_date|date:"d.m.Y" }}</dd>
+      </dl>
+      {% if can_manage_dormitory %}
+      <div class="btn-row mt">
+        <a class="btn" href="{% url 'placement_move' placement.pk %}">{% include "partials/icon.html" with name="move" %}Переселить</a>
+        <a class="btn btn-danger" href="{% url 'placement_evict' placement.pk %}">{% include "partials/icon.html" with name="logout" %}Выселить</a>
+      </div>
+      {% endif %}
+    {% else %}
+      <p class="muted">Студент сейчас не проживает в общежитии.</p>
+      {% if can_manage_dormitory %}<a class="btn btn-primary" href="{% url 'placement_create' %}?student={{ student.pk }}">{% include "partials/icon.html" with name="login" %}Заселить</a>{% endif %}
+    {% endif %}
+  </section>
+</div>
+
+<section class="card mt">
+  <div class="card-head"><h2>История проживания</h2></div>
+  {% if placements %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Общежитие</th><th>Комната</th><th>Место</th><th>Заселён</th><th>Выселен</th><th>Статус</th><th>Примечание</th></tr></thead>
+    <tbody>{% for p in placements %}
+      <tr><td>{{ p.room.block.dormitory.name }}</td><td>{{ p.room.block.name }}, комн. {{ p.room.room_number }}</td><td>{{ p.bed_number }}</td>
+        <td class="nowrap">{{ p.check_in_date|date:"d.m.Y" }}</td><td class="nowrap">{{ p.check_out_date|date:"d.m.Y"|default:"—" }}</td>
+        <td>{% if p.is_active %}<span class="badge ok">Проживает</span>{% else %}<span class="badge muted">Выселен</span>{% endif %}</td><td>{{ p.note|default:"—" }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="empty"><b>Истории пока нет</b>Записи появятся после первого заселения.</div>{% endif %}
+</section>
+
+{% if can_manage_payments %}
+<section class="card mt">
+  <div class="card-head"><h2>Последние платежи</h2><a href="{% url 'payment_list' %}?student={{ student.pk }}">Вся история</a></div>
+  {% if payments %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Период</th><th>Сумма</th><th>Дата</th><th>Статус</th></tr></thead>
+    <tbody>{% for pay in payments %}
+      <tr><td>{{ pay.payment_period }}</td><td class="nowrap">{{ pay.amount|floatformat:"2g" }} сом</td><td class="nowrap">{{ pay.payment_date|date:"d.m.Y" }}</td>
+        <td><span class="badge {% if pay.status == 'paid' %}ok{% elif pay.status == 'pending' %}warn{% else %}bad{% endif %}">{{ pay.get_status_display }}</span></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="empty"><b>Платежей нет</b></div>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

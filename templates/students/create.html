@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Новый студент{% endblock %}
+{% block heading %}Студенты{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="breadcrumbs"><a href="{% url 'student_list' %}">Студенты</a> / Новый студент</div><h1>Добавление студента</h1></div></div>
+<div class="card form-card">
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    <div class="form-actions"><button class="btn btn-primary" type="submit">Добавить студента</button><a class="btn" href="{% url 'student_list' %}">Отмена</a></div>
+  </form>
+</div>
+{% endblock %}

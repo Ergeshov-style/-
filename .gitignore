@@ -1,0 +1,22 @@
+# Виртуальное окружение
+venv/
+.venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Секреты и локальные данные (персональные данные студентов не публикуются)
+.secret_key
+.env
+db.sqlite3
+db.sqlite3-journal
+*.sqlite3
+exports/
+
+# IDE и система
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

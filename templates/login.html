@@ -1,0 +1,42 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вход — Dormitory Management System</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <div class="login-page">
+    <div class="login-box">
+      <section class="login-side">
+        <div>
+          <span class="brand-mark">{% include "partials/icon.html" with name="building" %}</span>
+          <h1>Dormitory Management System</h1>
+          <p>Учёт студентов, расселение по комнатам, оплата проживания и отчёты — в одном месте.</p>
+        </div>
+        <p class="muted">Доступ только для сотрудников. Учётные записи создаёт администратор.</p>
+      </section>
+      <section class="login-form">
+        <h2>Вход в систему</h2>
+        <p class="muted">Введите логин и пароль</p>
+        <form method="post" novalidate>{% csrf_token %}
+          {% if form.non_field_errors %}<div class="alert error form-errors">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
+          <div class="field">
+            <label for="{{ form.username.id_for_label }}">Логин</label>
+            {{ form.username }}
+            {% for e in form.username.errors %}<ul class="errorlist"><li>{{ e }}</li></ul>{% endfor %}
+          </div>
+          <div class="field">
+            <label for="{{ form.password.id_for_label }}">Пароль</label>
+            {{ form.password }}
+            {% for e in form.password.errors %}<ul class="errorlist"><li>{{ e }}</li></ul>{% endfor %}
+          </div>
+          <input type="hidden" name="next" value="{{ next }}">
+          <button type="submit" class="btn btn-primary" style="width:100%">Войти</button>
+        </form>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

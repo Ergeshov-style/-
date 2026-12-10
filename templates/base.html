@@ -1,0 +1,77 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Панель управления{% endblock %} — Dormitory Management System</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  {% url 'dashboard' as url_dashboard %}
+  <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Открыть меню">
+  <aside class="sidebar">
+    <a class="brand" href="{% url 'dashboard' %}">
+      <span class="brand-mark">{% include "partials/icon.html" with name="building" %}</span>
+      <span class="brand-name">Dormitory<small>Management System</small></span>
+    </a>
+    <nav class="nav" aria-label="Основное меню">
+      <a href="{% url 'dashboard' %}" class="{% if request.path == url_dashboard %}active{% endif %}">{% include "partials/icon.html" with name="grid" %}Панель управления</a>
+
+      {% if can_view_students or can_manage_dormitory %}<div class="nav-group">Проживание</div>{% endif %}
+      {% if can_view_students %}<a href="{% url 'student_list' %}" class="{% if '/students/' in request.path %}active{% endif %}">{% include "partials/icon.html" with name="users" %}Студенты</a>{% endif %}
+      {% if can_manage_dormitory %}
+        <a href="{% url 'dormitory_list' %}" class="{% if '/dormitories/' in request.path or '/blocks/' in request.path %}active{% endif %}">{% include "partials/icon.html" with name="building" %}Общежития и блоки</a>
+        <a href="{% url 'room_list' %}" class="{% if '/rooms/' in request.path %}active{% endif %}">{% include "partials/icon.html" with name="door" %}Комнаты</a>
+        <a href="{% url 'placement_list' %}" class="{% if '/placements/' in request.path %}active{% endif %}">{% include "partials/icon.html" with name="login" %}Заселение</a>
+      {% endif %}
+
+      {% if can_manage_payments or can_view_reports %}<div class="nav-group">Финансы и отчёты</div>{% endif %}
+      {% if can_manage_payments %}
+        <a href="{% url 'payment_list' %}" class="{% if request.resolver_match.url_name == 'payment_list' or request.resolver_match.url_name == 'payment_create' or request.resolver_match.url_name == 'payment_edit' %}active{% endif %}">{% include "partials/icon.html" with name="card" %}Оплата проживания</a>
+        <a href="{% url 'debtor_list' %}" class="{% if request.resolver_match.url_name == 'debtor_list' %}active{% endif %}">{% include "partials/icon.html" with name="alert" %}Должники</a>
+      {% endif %}
+      {% if can_view_reports %}<a href="{% url 'report_index' %}" class="{% if '/reports/' in request.path %}active{% endif %}">{% include "partials/icon.html" with name="chart" %}Отчёты</a>{% endif %}
+
+      {% if can_manage_users %}
+        <div class="nav-group">Администрирование</div>
+        <a href="{% url 'user_list' %}" class="{% if '/users/' in request.path %}active{% endif %}">{% include "partials/icon.html" with name="shield" %}Пользователи</a>
+        <a href="{% url 'admin:index' %}">{% include "partials/icon.html" with name="grid" %}Django-админка</a>
+      {% endif %}
+    </nav>
+    <div class="sidebar-user">
+      <span class="avatar">{{ request.user.get_username|slice:":1"|upper }}</span>
+      <span class="who"><b>{{ request.user.get_full_name|default:request.user.get_username }}</b><span>{{ user_role|default:"Роль не назначена" }}</span></span>
+    </div>
+  </aside>
+  <label for="nav-toggle" class="scrim" aria-label="Закрыть меню"></label>
+
+  <div class="main">
+    <header class="topbar">
+      <label for="nav-toggle" class="menu-btn" aria-label="Меню">{% include "partials/icon.html" with name="menu" %}</label>
+      <span class="site-title">{% block heading %}Dormitory Management System{% endblock %}</span>
+      {% if can_view_students %}
+      <form class="top-search" action="{% url 'student_list' %}" method="get" role="search">
+        {% include "partials/icon.html" with name="search" %}
+        <input type="search" name="q" placeholder="Поиск студента: имя, фамилия, билет" aria-label="Поиск студента">
+      </form>
+      {% endif %}
+      <div class="top-actions">
+        {% if user_role %}<span class="role-chip">{{ user_role }}</span>{% endif %}
+        <form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}
+          <button type="submit" class="btn btn-ghost btn-sm">{% include "partials/icon.html" with name="logout" %}Выйти</button>
+        </form>
+      </div>
+    </header>
+
+    <main class="content">
+      {% if messages %}
+      <ul class="messages" role="status">
+        {% for message in messages %}<li class="alert {% if message.tags == 'error' %}error{% elif message.tags == 'warning' %}warning{% elif message.tags == 'success' %}success{% else %}info{% endif %}">{{ message }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="footer"><span>© 2026 Dormitory Management System</span><span>Система учёта и расселения студентов</span></footer>
+  </div>
+</body>
+</html>

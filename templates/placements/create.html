@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Заселение студента{% endblock %}
+{% block heading %}Заселение{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="breadcrumbs"><a href="{% url 'placement_list' %}">Заселение</a> / Новое заселение</div><h1>Заселение студента</h1><p>Комнат со свободными местами: {{ free_rooms }}</p></div></div>
+{% if not free_rooms %}<div class="alert warning">Свободных мест нет. Создайте комнаты или выселите студентов.</div>{% endif %}
+<div class="card form-card">
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit" name="action" value="auto">{% include "partials/icon.html" with name="zap" %}Заселить автоматически</button>
+      <button class="btn" type="submit" name="action" value="manual">{% include "partials/icon.html" with name="login" %}Заселить в выбранную комнату</button>
+      <a class="btn btn-ghost" href="{% url 'placement_list' %}">Отмена</a>
+    </div>
+    <p class="help mt">Автоматическое заселение подбирает комнату со свободным местом (сначала с подходящими по полу соседями). В списке только студенты, которые сейчас не проживают.</p>
+  </form>
+</div>
+{% endblock %}

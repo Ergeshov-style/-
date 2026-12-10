@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Панель управления{% endblock %}
+{% block heading %}Панель управления{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Здравствуйте, {{ request.user.first_name|default:request.user.get_username }}!</h1>
+    <p>{{ today|date:"l, j E Y" }}</p>
+  </div>
+  {% if can_manage_dormitory %}
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{% url 'placement_create' %}">{% include "partials/icon.html" with name="login" %}Заселить студента</a>
+    {% if can_edit_students %}<a class="btn" href="{% url 'student_create' %}">{% include "partials/icon.html" with name="plus" %}Добавить студента</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<section class="stats" aria-label="Ключевые показатели">
+  <div class="stat"><span class="stat-icon">{% include "partials/icon.html" with name="users" %}</span><div><div class="stat-value">{{ students_total }}</div><div class="stat-label">Студентов</div></div></div>
+  <div class="stat"><span class="stat-icon">{% include "partials/icon.html" with name="building" %}</span><div><div class="stat-value">{{ dormitories_total }}</div><div class="stat-label">Общежитий</div></div></div>
+  <div class="stat"><span class="stat-icon">{% include "partials/icon.html" with name="door" %}</span><div><div class="stat-value">{{ rooms_total }}</div><div class="stat-label">Комнат</div></div></div>
+  <div class="stat"><span class="stat-icon">{% include "partials/icon.html" with name="bed" %}</span><div><div class="stat-value">{{ total_places }}</div><div class="stat-label">Всего мест</div></div></div>
+  <div class="stat warn"><span class="stat-icon">{% include "partials/icon.html" with name="login" %}</span><div><div class="stat-value">{{ occupied_places }}</div><div class="stat-label">Занято мест</div></div></div>
+  <div class="stat ok"><span class="stat-icon">{% include "partials/icon.html" with name="check" %}</span><div><div class="stat-value">{{ free_places }}</div><div class="stat-label">Свободно мест</div></div></div>
+  <div class="stat bad"><span class="stat-icon">{% include "partials/icon.html" with name="alert" %}</span><div><div class="stat-value">{{ debtors_total }}</div><div class="stat-label">Должников{% if debt_sum %} · {{ debt_sum|floatformat:"0g" }} сом{% endif %}</div></div></div>
+</section>
+
+<div class="grid grid-main">
+  <div class="stack">
+    <section class="card">
+      <div class="card-head"><h2>Заполненность общежитий</h2></div>
+      <div class="donut-wrap">
+        <div class="donut" style="--p: {{ occupancy }}">
+          <div class="donut-label"><b>{{ occupancy }}%</b><span>заполнено</span></div>
+        </div>
+        <div class="legend">
+          <div><span><i style="background: var(--accent)"></i>Занято</span><b>{{ occupied_places }}</b></div>
+          <div><span><i style="background: var(--surface-2)"></i>Свободно</span><b>{{ free_places }}</b></div>
+        </div>
+      </div>
+      {% if dormitories %}
+      <div class="progress-list mt">
+        {% for dorm in dormitories %}
+        <div class="progress-row">
+          <div class="top"><span>{{ dorm.name }}</span><span class="muted">{{ dorm.occupied }} из {{ dorm.places }} мест · свободно {{ dorm.free }}</span></div>
+          <div class="progress{% if dorm.percent >= 100 %} full{% elif dorm.percent >= 85 %} high{% endif %}"><span style="--w: {{ dorm.percent }}%"></span></div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Последние заселённые студенты</h2>{% if can_manage_dormitory %}<a href="{% url 'placement_list' %}">Все заселения</a>{% endif %}</div>
+      {% if recent_placements %}
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>Студент</th><th>Комната</th><th>Место</th><th>Дата</th><th>Статус</th></tr></thead>
+        <tbody>
+        {% for p in recent_placements %}
+          <tr>
+            <td class="cell-main"><b>{% if can_view_students %}<a href="{{ p.student.get_absolute_url }}">{{ p.student.short_name }}</a>{% else %}{{ p.student.short_name }}{% endif %}</b><span>{{ p.student.group }}</span></td>
+            <td class="cell-main"><b>Комн. {{ p.room.room_number }}</b><span>{{ p.room.block.dormitory.name }}, {{ p.room.block.name }}</span></td>
+            <td>{{ p.bed_number }}</td>
+            <td class="nowrap">{{ p.check_in_date|date:"d.m.Y" }}</td>
+            <td>{% if p.is_active %}<span class="badge ok">Проживает</span>{% else %}<span class="badge muted">Выселен</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+      {% else %}
+      <div class="empty"><b>Заселений пока нет</b>Заселите первого студента, и он появится здесь.</div>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="card">
+      <div class="card-head"><h2>Оплата за последние 6 месяцев</h2></div>
+      <div class="bars">
+        {% for m in income_chart %}
+        <div class="bar-col"><span class="bar-val">{% if m.total %}{{ m.total|floatformat:"0g" }}{% endif %}</span><div class="bar" style="--h: {{ m.percent }}%; --i: {{ forloop.counter0 }}" title="{{ m.label }}: {{ m.total|floatformat:'0g' }} сом"></div></div>
+        {% endfor %}
+      </div>
+      <div class="bar-labels">{% for m in income_chart %}<span>{{ m.label }}</span>{% endfor %}</div>
+      <p class="help mt">Сумма платежей со статусом «Оплачено», сом.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Должники</h2>{% if can_manage_payments %}<a href="{% url 'debtor_list' %}">Весь список</a>{% endif %}</div>
+      {% if top_debtors %}
+      <div class="table-wrap"><table class="table"><tbody>
+        {% for s in top_debtors %}
+        <tr><td class="cell-main"><b>{{ s.short_name }}</b><span>{{ s.debt_count }} неоплач. платеж(а)</span></td><td class="right nowrap"><span class="badge bad">{{ s.debt|floatformat:"0g" }} сом</span></td></tr>
+        {% endfor %}
+      </tbody></table></div>
+      {% else %}
+      <div class="empty"><b>Долгов нет</b>Все платежи оплачены.</div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

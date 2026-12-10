@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Заселение{% endblock %}
+{% block heading %}Заселение{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Заселение студентов</h1><p>Найдено записей: {{ page.paginator.count }}</p></div>
+  <div class="page-actions"><a class="btn btn-primary" href="{% url 'placement_create' %}">{% include "partials/icon.html" with name="login" %}Заселить студента</a></div>
+</div>
+<form class="filters" method="get">
+  <div class="field grow"><label for="q">Поиск</label><input class="input" id="q" type="search" name="q" value="{{ q }}" placeholder="Студент, билет или номер комнаты"></div>
+  <div class="field"><label for="status">Показать</label><select class="input" id="status" name="status">
+    <option value="active"{% if status == "active" %} selected{% endif %}>Проживающих сейчас</option><option value="history"{% if status == "history" %} selected{% endif %}>Историю (выселенных)</option><option value="all"{% if status == "all" %} selected{% endif %}>Всё</option></select></div>
+  <div class="field"><label for="dormitory">Общежитие</label><select class="input" id="dormitory" name="dormitory"><option value="">Все</option>{% for d in dormitories %}<option value="{{ d.pk }}"{% if dormitory == d.pk|stringformat:"s" %} selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></div>
+  <div class="btn-row"><button class="btn btn-primary" type="submit">Найти</button><a class="btn" href="{% url 'placement_list' %}">Сбросить</a></div>
+</form>
+<div class="card">
+  {% if page %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Студент</th><th>Общежитие</th><th>Комната</th><th>Место</th><th>Заселён</th><th>Выселен</th><th>Статус</th><th></th></tr></thead>
+    <tbody>{% for p in page %}
+      <tr>
+        <td class="cell-main"><b><a href="{{ p.student.get_absolute_url }}">{{ p.student.short_name }}</a></b><span>{{ p.student.student_id }}</span></td>
+        <td class="cell-main"><b>{{ p.room.block.dormitory.name }}</b><span>{{ p.room.block.name }}, {{ p.room.block.floor }} эт.</span></td>
+        <td><a href="{{ p.room.get_absolute_url }}">{{ p.room.room_number }}</a></td><td>{{ p.bed_number }}</td>
+        <td class="nowrap">{{ p.check_in_date|date:"d.m.Y" }}</td><td class="nowrap">{{ p.check_out_date|date:"d.m.Y"|default:"—" }}</td>
+        <td>{% if p.is_active %}<span class="badge ok">Проживает</span>{% else %}<span class="badge muted">Выселен</span>{% endif %}</td>
+        <td class="actions">{% if p.is_active %}
+          <a class="btn btn-sm" href="{% url 'placement_move' p.pk %}">{% include "partials/icon.html" with name="move" %}Переселить</a>
+          <a class="btn btn-sm btn-danger" href="{% url 'placement_evict' p.pk %}">Выселить</a>{% endif %}</td>
+      </tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% include "partials/pagination.html" %}
+  {% else %}<div class="empty"><b>Записей не найдено</b>Измените фильтры или заселите студента.</div>{% endif %}
+</div>
+{% endblock %}

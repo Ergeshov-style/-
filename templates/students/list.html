@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Студенты{% endblock %}
+{% block heading %}Студенты{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Студенты</h1><p>Найдено: {{ page.paginator.count }}</p></div>
+  {% if can_edit_students %}<div class="page-actions"><a class="btn btn-primary" href="{% url 'student_create' %}">{% include "partials/icon.html" with name="plus" %}Добавить студента</a></div>{% endif %}
+</div>
+
+<form class="filters" method="get">
+  <div class="field grow"><label for="q">Поиск</label><input class="input" id="q" type="search" name="q" value="{{ q }}" placeholder="Имя, фамилия или номер билета"></div>
+  <div class="field"><label for="faculty">Факультет</label>
+    <select class="input" id="faculty" name="faculty"><option value="">Все</option>{% for f in faculties %}<option value="{{ f }}"{% if f == faculty %} selected{% endif %}>{{ f }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="course">Курс</label>
+    <select class="input" id="course" name="course"><option value="">Все</option>{% for value, label in courses %}<option value="{{ value }}"{% if course == value|stringformat:"s" %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="group">Группа</label>
+    <select class="input" id="group" name="group"><option value="">Все</option>{% for g in groups %}<option value="{{ g }}"{% if g == group %} selected{% endif %}>{{ g }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="living">Проживание</label>
+    <select class="input" id="living" name="living"><option value="">Все</option><option value="yes"{% if living == "yes" %} selected{% endif %}>Проживают</option><option value="no"{% if living == "no" %} selected{% endif %}>Не проживают</option></select></div>
+  <div class="btn-row"><button class="btn btn-primary" type="submit">Найти</button><a class="btn" href="{% url 'student_list' %}">Сбросить</a></div>
+</form>
+
+<div class="card">
+  {% if page %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Студент</th><th>Билет</th><th>Факультет</th><th>Курс</th><th>Группа</th><th>Проживание</th><th></th></tr></thead>
+    <tbody>
+    {% for s in page %}
+      {% with placement=s.current_placement %}
+      <tr>
+        <td class="cell-main"><b><a href="{{ s.get_absolute_url }}">{{ s.full_name }}</a></b><span>{{ s.phone|default:"телефон не указан" }}</span></td>
+        <td class="nowrap">{{ s.student_id }}</td>
+        <td>{{ s.faculty }}</td>
+        <td>{{ s.course }}</td>
+        <td>{{ s.group }}</td>
+        <td>{% if placement %}<span class="badge ok">Комн. {{ placement.room.room_number }}</span> <span class="muted">{{ placement.room.block.dormitory.name }}</span>{% else %}<span class="badge muted">Не проживает</span>{% endif %}</td>
+        <td class="actions">
+          <a class="btn btn-sm btn-icon" href="{{ s.get_absolute_url }}" title="Профиль" aria-label="Профиль">{% include "partials/icon.html" with name="eye" %}</a>
+          {% if can_edit_students %}
+          <a class="btn btn-sm btn-icon" href="{% url 'student_edit' s.pk %}" title="Изменить" aria-label="Изменить">{% include "partials/icon.html" with name="edit" %}</a>
+          <a class="btn btn-sm btn-icon btn-danger" href="{% url 'student_delete' s.pk %}" title="Удалить" aria-label="Удалить">{% include "partials/icon.html" with name="trash" %}</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endwith %}
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% include "partials/pagination.html" %}
+  {% else %}
+  <div class="empty"><b>Студенты не найдены</b>Измените условия поиска или добавьте нового студента.</div>
+  {% endif %}
+</div>
+{% endblock %}

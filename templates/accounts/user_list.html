@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Пользователи{% endblock %}
+{% block heading %}Пользователи{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Пользователи системы</h1><p>Публичной регистрации нет: учётные записи создаёт администратор.</p></div>
+  <div class="page-actions"><a class="btn btn-primary" href="{% url 'user_create' %}">{% include "partials/icon.html" with name="plus" %}Добавить пользователя</a></div>
+</div>
+<form class="filters" method="get">
+  <div class="field grow"><label for="q">Поиск</label><input class="input" id="q" type="search" name="q" value="{{ q }}" placeholder="Логин, имя или фамилия"></div>
+  <div class="btn-row"><button class="btn btn-primary" type="submit">Найти</button><a class="btn" href="{% url 'user_list' %}">Сбросить</a></div>
+</form>
+<div class="card">
+  {% if page %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Логин</th><th>Имя</th><th>Роль</th><th>Статус</th><th>Последний вход</th><th></th></tr></thead>
+    <tbody>{% for u in page %}
+      <tr><td><b>{{ u.username }}</b></td><td>{{ u.get_full_name|default:"—" }}</td>
+        <td>{% if u.role_name %}<span class="badge info">{{ u.role_name }}</span>{% else %}<span class="badge warn">Не назначена</span>{% endif %}</td>
+        <td>{% if u.is_active %}<span class="badge ok">Активен</span>{% else %}<span class="badge muted">Отключён</span>{% endif %}</td>
+        <td class="nowrap">{{ u.last_login|date:"d.m.Y H:i"|default:"—" }}</td>
+        <td class="actions"><a class="btn btn-sm" href="{% url 'user_edit' u.pk %}">{% include "partials/icon.html" with name="edit" %}Изменить</a></td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% include "partials/pagination.html" %}
+  {% else %}<div class="empty"><b>Пользователи не найдены</b></div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Общежития и блоки{% endblock %}
+{% block heading %}Общежития и блоки{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Общежития и блоки</h1><p>Структура: общежитие → блок или корпус (на этаже) → комнаты</p></div>
+  <div class="page-actions">
+    <a class="btn" href="{% url 'block_create' %}">{% include "partials/icon.html" with name="plus" %}Добавить блок</a>
+    <a class="btn btn-primary" href="{% url 'dormitory_create' %}">{% include "partials/icon.html" with name="plus" %}Добавить общежитие</a>
+  </div>
+</div>
+{% for d in dormitories %}
+<section class="card dorm-card">
+  <div class="card-head">
+    <div><h2>{{ d.name }}</h2><span class="muted">{{ d.address }} · этажей: {{ d.total_floors }}</span></div>
+    <div class="btn-row">
+      <a class="btn btn-sm" href="{% url 'block_create' %}?dormitory={{ d.pk }}">Добавить блок</a>
+      <a class="btn btn-sm btn-icon" href="{% url 'dormitory_edit' d.pk %}" title="Изменить" aria-label="Изменить">{% include "partials/icon.html" with name="edit" %}</a>
+      <a class="btn btn-sm btn-icon btn-danger" href="{% url 'dormitory_delete' d.pk %}" title="Удалить" aria-label="Удалить">{% include "partials/icon.html" with name="trash" %}</a>
+    </div>
+  </div>
+  {% if d.description %}<p class="muted">{{ d.description }}</p>{% endif %}
+  <div class="btn-row" style="margin-bottom:14px">
+    <span class="badge info">Комнат: {{ d.rooms_count }}</span><span class="badge info">Мест: {{ d.places_count }}</span>
+    <span class="badge warn">Занято: {{ d.occupied_count }}</span><span class="badge ok">Свободно: {{ d.free_count }}</span>
+  </div>
+  {% if d.blocks.all %}
+  <div class="chips">
+    {% for b in d.blocks.all %}
+    <span class="chip">{{ b.name }}, {{ b.floor }} эт. · комнат: {{ b.rooms.all|length }}
+      <a class="btn btn-sm btn-icon btn-ghost" href="{% url 'block_edit' b.pk %}" title="Изменить блок" aria-label="Изменить блок">{% include "partials/icon.html" with name="edit" %}</a>
+      <a class="btn btn-sm btn-icon btn-ghost" href="{% url 'block_delete' b.pk %}" title="Удалить блок" aria-label="Удалить блок">{% include "partials/icon.html" with name="trash" %}</a>
+    </span>
+    {% endfor %}
+  </div>
+  {% else %}<p class="muted" style="margin:0">Блоков пока нет. Добавьте первый блок, чтобы создавать комнаты.</p>{% endif %}
+</section>
+{% empty %}
+<div class="card"><div class="empty"><b>Общежитий пока нет</b>Добавьте общежитие, затем блоки и комнаты.</div></div>
+{% endfor %}
+{% endblock %}

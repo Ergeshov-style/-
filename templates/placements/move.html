@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Переселение{% endblock %}
+{% block heading %}Заселение{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="breadcrumbs"><a href="{{ placement.student.get_absolute_url }}">{{ placement.student.short_name }}</a> / Переселение</div><h1>Переселение студента</h1>
+  <p>{{ placement.student.full_name }} сейчас живёт: {{ placement.room.label }}, место {{ placement.bed_number }}</p></div></div>
+<div class="card form-card">
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    <div class="form-actions"><button class="btn btn-primary" type="submit">{% include "partials/icon.html" with name="move" %}Переселить</button><a class="btn" href="{{ placement.student.get_absolute_url }}">Отмена</a></div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Оплата проживания{% endblock %}
+{% block heading %}Оплата проживания{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Оплата проживания</h1><p>Платежей: {{ page.paginator.count }} · на сумму {{ total|floatformat:"2g" }} сом{% if selected_student %} · студент: {{ selected_student.short_name }}{% endif %}</p></div>
+  <div class="page-actions">
+    <a class="btn" href="{% url 'debtor_list' %}">{% include "partials/icon.html" with name="alert" %}Должники</a>
+    <a class="btn btn-primary" href="{% url 'payment_create' %}{% if student_id %}?student={{ student_id }}{% endif %}">{% include "partials/icon.html" with name="plus" %}Добавить платёж</a>
+  </div>
+</div>
+<form class="filters" method="get">
+  {% if student_id %}<input type="hidden" name="student" value="{{ student_id }}">{% endif %}
+  <div class="field grow"><label for="q">Поиск по студенту</label><input class="input" id="q" type="search" name="q" value="{{ q }}" placeholder="Имя, фамилия или номер билета"></div>
+  <div class="field"><label for="status">Статус</label><select class="input" id="status" name="status"><option value="">Все</option>{% for value, label in statuses %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="period">Период</label><input class="input" id="period" name="period" value="{{ period }}" placeholder="Например: Март"></div>
+  <div class="btn-row"><button class="btn btn-primary" type="submit">Найти</button><a class="btn" href="{% url 'payment_list' %}">Сбросить</a></div>
+</form>
+<div class="card">
+  {% if page %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Студент</th><th>Период</th><th>Сумма</th><th>Дата</th><th>Статус</th><th>Описание</th><th></th></tr></thead>
+    <tbody>{% for p in page %}
+      <tr>
+        <td class="cell-main"><b>{{ p.student.short_name }}</b><span>{{ p.student.student_id }}</span></td>
+        <td>{{ p.payment_period }}</td><td class="nowrap">{{ p.amount|floatformat:"2g" }} сом</td><td class="nowrap">{{ p.payment_date|date:"d.m.Y" }}</td>
+        <td><span class="badge {% if p.status == 'paid' %}ok{% elif p.status == 'pending' %}warn{% else %}bad{% endif %}">{{ p.get_status_display }}</span></td>
+        <td>{{ p.description|default:"—" }}</td>
+        <td class="actions">
+          {% if p.is_debt %}<form class="inline" method="post" action="{% url 'payment_mark_paid' p.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-sm" type="submit">{% include "partials/icon.html" with name="check" %}Оплачено</button></form>{% endif %}
+          <a class="btn btn-sm btn-icon" href="{% url 'payment_edit' p.pk %}" title="Изменить" aria-label="Изменить">{% include "partials/icon.html" with name="edit" %}</a>
+          <a class="btn btn-sm btn-icon btn-danger" href="{% url 'payment_delete' p.pk %}" title="Удалить" aria-label="Удалить">{% include "partials/icon.html" with name="trash" %}</a>
+        </td>
+      </tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% include "partials/pagination.html" %}
+  {% else %}<div class="empty"><b>Платежей не найдено</b>Измените фильтры или добавьте платёж.</div>{% endif %}
+</div>
+{% endblock %}

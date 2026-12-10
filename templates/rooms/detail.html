@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Комната {{ room.room_number }}{% endblock %}
+{% block heading %}Комнаты{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="breadcrumbs"><a href="{% url 'room_list' %}">Комнаты</a> / Комната {{ room.room_number }}</div>
+    <h1>Комната {{ room.room_number }}</h1><p>{{ room.block.dormitory.name }}, {{ room.block.name }}, {{ room.block.floor }} этаж</p></div>
+  <div class="page-actions">
+    {% if room.free %}<a class="btn btn-primary" href="{% url 'placement_create' %}?room={{ room.pk }}">{% include "partials/icon.html" with name="login" %}Заселить в комнату</a>{% endif %}
+    <a class="btn" href="{% url 'room_edit' room.pk %}">{% include "partials/icon.html" with name="edit" %}Изменить</a>
+    <a class="btn btn-danger" href="{% url 'room_delete' room.pk %}">{% include "partials/icon.html" with name="trash" %}Удалить</a>
+  </div>
+</div>
+<section class="stats">
+  <div class="stat"><span class="stat-icon">{% include "partials/icon.html" with name="bed" %}</span><div><div class="stat-value">{{ room.capacity }}</div><div class="stat-label">Вместимость</div></div></div>
+  <div class="stat warn"><span class="stat-icon">{% include "partials/icon.html" with name="users" %}</span><div><div class="stat-value">{{ room.occupied }}</div><div class="stat-label">Занято мест</div></div></div>
+  <div class="stat ok"><span class="stat-icon">{% include "partials/icon.html" with name="check" %}</span><div><div class="stat-value">{{ room.free }}</div><div class="stat-label">Свободно мест</div></div></div>
+</section>
+{% if room.description %}<section class="card"><p style="margin:0">{{ room.description }}</p></section>{% endif %}
+<section class="card mt">
+  <div class="card-head"><h2>Места в комнате</h2></div>
+  <div class="beds">
+    {% for bed in beds %}
+      {% if bed.placement %}
+      <div class="bed taken"><small>Место {{ bed.number }}</small><b><a href="{{ bed.placement.student.get_absolute_url }}">{{ bed.placement.student.short_name }}</a></b><small>с {{ bed.placement.check_in_date|date:"d.m.Y" }}</small>
+        <div class="btn-row mt"><a class="btn btn-sm" href="{% url 'placement_move' bed.placement.pk %}">Переселить</a><a class="btn btn-sm btn-danger" href="{% url 'placement_evict' bed.placement.pk %}">Выселить</a></div></div>
+      {% else %}
+      <div class="bed free"><small>Место {{ bed.number }}</small><b>Свободно</b></div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+<section class="card mt">
+  <div class="card-head"><h2>Бывшие жильцы</h2></div>
+  {% if history %}
+  <div class="table-wrap"><table class="table"><thead><tr><th>Студент</th><th>Место</th><th>Заселён</th><th>Выселен</th></tr></thead>
+    <tbody>{% for p in history %}<tr><td><a href="{{ p.student.get_absolute_url }}">{{ p.student.short_name }}</a></td><td>{{ p.bed_number }}</td><td class="nowrap">{{ p.check_in_date|date:"d.m.Y" }}</td><td class="nowrap">{{ p.check_out_date|date:"d.m.Y"|default:"—" }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="empty"><b>Истории нет</b>Здесь появятся выселенные студенты.</div>{% endif %}
+</section>
+{% endblock %}

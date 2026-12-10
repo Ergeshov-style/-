@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Комнаты{% endblock %}
+{% block heading %}Комнаты{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Комнаты</h1><p>Найдено: {{ page.paginator.count }} · мест в выборке: {{ places_total }}</p></div>
+  <div class="page-actions"><a class="btn btn-primary" href="{% url 'room_create' %}">{% include "partials/icon.html" with name="plus" %}Добавить комнату</a></div>
+</div>
+<form class="filters" method="get">
+  <div class="field grow"><label for="q">Номер комнаты</label><input class="input" id="q" type="search" name="q" value="{{ q }}" placeholder="Например: 101"></div>
+  <div class="field"><label for="dormitory">Общежитие</label><select class="input" id="dormitory" name="dormitory"><option value="">Все</option>{% for d in dormitories %}<option value="{{ d.pk }}"{% if dormitory == d.pk|stringformat:"s" %} selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="floor">Этаж</label><select class="input" id="floor" name="floor"><option value="">Все</option>{% for f in floors %}<option value="{{ f }}"{% if floor == f|stringformat:"s" %} selected{% endif %}>{{ f }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="availability">Места</label><select class="input" id="availability" name="availability">
+    <option value="">Любые</option><option value="free"{% if availability == "free" %} selected{% endif %}>Есть свободные</option><option value="full"{% if availability == "full" %} selected{% endif %}>Заполнены</option><option value="empty"{% if availability == "empty" %} selected{% endif %}>Пустые</option></select></div>
+  <div class="btn-row"><button class="btn btn-primary" type="submit">Найти</button><a class="btn" href="{% url 'room_list' %}">Сбросить</a></div>
+</form>
+<div class="card">
+  {% if page %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Комната</th><th>Общежитие</th><th>Корпус</th><th>Этаж</th><th>Вместимость</th><th>Занято</th><th>Свободно</th><th></th></tr></thead>
+    <tbody>{% for r in page %}
+      <tr>
+        <td><b><a href="{{ r.get_absolute_url }}">{{ r.room_number }}</a></b></td>
+        <td>{{ r.block.dormitory.name }}</td><td>{{ r.block.name }}</td><td>{{ r.block.floor }}</td>
+        <td>{{ r.capacity }}</td><td>{{ r.occupied }}</td>
+        <td><span class="badge {% if r.free == 0 %}bad{% elif r.occupied == 0 %}ok{% else %}info{% endif %}">{{ r.free }}</span></td>
+        <td class="actions">
+          <a class="btn btn-sm btn-icon" href="{{ r.get_absolute_url }}" title="Открыть" aria-label="Открыть">{% include "partials/icon.html" with name="eye" %}</a>
+          <a class="btn btn-sm btn-icon" href="{% url 'room_edit' r.pk %}" title="Изменить" aria-label="Изменить">{% include "partials/icon.html" with name="edit" %}</a>
+          <a class="btn btn-sm btn-icon btn-danger" href="{% url 'room_delete' r.pk %}" title="Удалить" aria-label="Удалить">{% include "partials/icon.html" with name="trash" %}</a>
+        </td>
+      </tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% include "partials/pagination.html" %}
+  {% else %}<div class="empty"><b>Комнаты не найдены</b>Измените фильтры или создайте комнату.</div>{% endif %}
+</div>
+{% endblock %}
