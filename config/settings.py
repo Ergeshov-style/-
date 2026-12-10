@@ -25,8 +25,11 @@ def _load_secret_key():
 
 SECRET_KEY = _load_secret_key()
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
-ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,testserver").split(",")
-
+ALLOWED_HOSTS = [
+    "obshejitie.onrender.com",
+    "localhost",
+    "127.0.0.1",
+]
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
