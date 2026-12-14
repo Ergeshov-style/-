@@ -4,13 +4,21 @@
 import os
 import secrets
 from pathlib import Path
+
 import dj_database_url
+from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Загружаем .env
+load_dotenv(BASE_DIR / ".env")
+
+
+# SECURITY
 
 def _load_secret_key():
     env_key = os.environ.get("DJANGO_SECRET_KEY")
+
     if env_key:
         return env_key
 
@@ -38,6 +46,9 @@ CSRF_TRUSTED_ORIGINS = [
     "https://obshejitie.onrender.com",
 ]
 
+
+# APPLICATIONS
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -53,6 +64,9 @@ INSTALLED_APPS = [
     "core",
 ]
 
+
+# MIDDLEWARE
+
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
@@ -64,7 +78,11 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+
 ROOT_URLCONF = "config.urls"
+
+
+# TEMPLATES
 
 TEMPLATES = [
     {
@@ -82,33 +100,23 @@ TEMPLATES = [
     },
 ]
 
+
 WSGI_APPLICATION = "config.wsgi.application"
 
 
-# PostgreSQL для Render, SQLite для локальной разработки
+# DATABASE
+# PostgreSQL: Render и локальный .env
+# SQLite: если DATABASE_URL отсутствует
+
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
-if DATABASE_URL and DATABASE_URL.startswith(("postgres://", "postgresql://")):
-    DATABASES = {
-        "default": dj_database_url.parse(
-            DATABASE_URL,
-            conn_max_age=600,
-            conn_health_checks=True,
-        )
-    }
-else:
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
-        }
-    }
 if DATABASE_URL:
     DATABASES = {
         "default": dj_database_url.parse(
             DATABASE_URL,
             conn_max_age=600,
             conn_health_checks=True,
+            ssl_require=True,
         )
     }
 else:
@@ -119,6 +127,8 @@ else:
         }
     }
 
+
+# PASSWORD VALIDATION
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -135,6 +145,9 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+
+# LANGUAGE AND TIME
+
 LANGUAGE_CODE = "ru"
 
 TIME_ZONE = "Asia/Bishkek"
@@ -144,7 +157,8 @@ USE_TZ = True
 USE_THOUSAND_SEPARATOR = True
 
 
-# Static files
+# STATIC FILES
+
 STATIC_URL = "/static/"
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
@@ -163,6 +177,8 @@ STORAGES = {
 }
 
 
+# DEFAULT SETTINGS
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 LOGIN_URL = "login"
@@ -174,4 +190,5 @@ SESSION_COOKIE_AGE = 60 * 60 * 12
 CSRF_FAILURE_VIEW = "core.views.csrf_failure"
 
 SITE_NAME = "Dormitory Management System"
+
 CURRENCY = "сом"
